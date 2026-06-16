@@ -1,0 +1,35 @@
+#!/usr/bin/env ruby
+$LOAD_PATH.unshift(File.join(__dir__, '..', 'lib'))
+
+require 'news_feed_service'
+require 'publisher'
+
+feed = NewsFeedService.instance
+
+bbc     = Publisher.new(name: 'BBC',     feed: feed)
+cnn     = Publisher.new(name: 'CNN',     feed: feed)
+reuters = Publisher.new(name: 'Reuters', feed: feed)
+
+bbc.publish('Global markets rally on trade deal hopes')
+sleep(0.05)
+reuters.publish('UN Security Council meets over border tensions')
+sleep(0.05)
+cnn.publish('Tech giant unveils next-generation AI chip')
+sleep(0.05)
+bbc.publish('Scientists discover new deep-sea species')
+sleep(0.05)
+reuters.publish('Central bank holds interest rates steady')
+
+puts "\n📰  News Feed — Latest First\n"
+puts '=' * 50
+
+feed.latest.each do |post|
+  puts "[#{post.timestamp.strftime('%H:%M:%S.%L')}] #{post.author.ljust(10)} #{post.text}"
+end
+
+puts "\n🕐  Posts from last 1 second:\n"
+puts '-' * 50
+
+feed.latest(since: Time.now - 1).each do |post|
+  puts "[#{post.timestamp.strftime('%H:%M:%S.%L')}] #{post.author.ljust(10)} #{post.text}"
+end
